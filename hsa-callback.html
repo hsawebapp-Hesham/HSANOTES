@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HSA Notes — Callback</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; text-align: center; padding: 48px; color: #2E3A59; background: #f4f6fb; }
+    h2 { margin: 0 0 12px; }
+    p { color: #5b6b8c; }
+  </style>
+</head>
+<body>
+  <h2>HSA Notes</h2>
+  <p>تم الاتصال — يمكنك العودة إلى التطبيق.</p>
+  <p>Connected — you can close this tab and return to the app.</p>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var msg = {
+        type: 'hsa-oauth',
+        state: params.get('state') || null,
+        code: params.get('code') || null,
+        error: params.get('error') || null
+      };
+      function handoffToApp() {
+        var q = 'state=' + encodeURIComponent(msg.state || '') +
+                '&code=' + encodeURIComponent(msg.code || '') +
+                (msg.error ? '&error=' + encodeURIComponent(msg.error) : '');
+        location.replace('hsanotes-oauth://callback?' + q);
+      }
+      if (window.opener) {
+        try { window.opener.postMessage(msg, '*'); } catch (e) { /* ignore */ }
+        setTimeout(function () { if (window.opener) window.close(); }, 1500);
+      } else if (/Android/i.test(navigator.userAgent) && location.protocol === 'https:') {
+        /* opened in a system browser / custom tab (Android app flow): hand the
+           code back to the app through its custom URL scheme */
+        handoffToApp();
+      } else {
+        document.body.innerHTML = '<h2>HSA Notes</h2><p>You can close this tab.</p>';
+      }
+    })();
+  </script>
+</body>
+</html>

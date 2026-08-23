@@ -1,0 +1,177 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2E3A59">
+  <meta name="description" content="HSA Notes — Secure offline vault for API keys, credentials, password generation and personal notes.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'none'; frame-src 'none'">
+  <title>HSA Notes — Secure Vault</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HSA Notes">
+  <link rel="manifest" href="manifest.json">
+  <script src="js/manifest.js"></script>
+  <link rel="icon" type="image/svg+xml" href="assets/logo/hsa-notes-logo.svg">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="assets/icons/icon-512.png">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/rtl.css">
+</head>
+<body>
+
+  <!-- ============ Splash ============ -->
+  <div id="splash" class="splash">
+    <img class="splash-logo" src="assets/logo/hsa-notes-logo.svg" alt="HSA Notes">
+    <div class="splash-title">HSA Notes</div>
+    <div class="splash-sub">Secure · Offline · Private</div>
+    <div class="splash-bar"><span></span></div>
+  </div>
+
+  <!-- ============ Auth screen ============ -->
+  <div id="auth-screen" class="auth-screen">
+    <button id="auth-lang-btn" class="icon-btn lang-btn auth-lang-btn" type="button" title="Language">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span id="auth-lang-label">العربية</span>
+    </button>
+    <div class="auth-card">
+      <div class="auth-logo-wrap">
+        <img class="auth-logo" src="assets/logo/hsa-notes-logo.svg" alt="HSA Notes">
+        <div class="auth-logo-title">HSA Notes</div>
+      </div>
+
+      <!-- Setup (first run) -->
+      <div id="auth-setup" class="hidden">
+        <h2 class="auth-heading" data-i18n="auth.setupTitle"></h2>
+        <p class="auth-subtitle" data-i18n="auth.setupSubtitle"></p>
+        <form id="setup-form" class="auth-form" autocomplete="off">
+          <div class="field">
+            <label class="field-label" data-i18n="auth.setupPassword" for="set-pw1"></label>
+            <div class="password-field">
+              <input id="set-pw1" class="input" type="password" autocomplete="new-password" data-i18n-ph="auth.setupPasswordPlaceholder">
+              <button type="button" class="password-toggle" data-toggle-pw="set-pw1" title="Show / hide"><svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <div id="setup-strength"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" data-i18n="auth.setupConfirm" for="set-pw2"></label>
+            <div class="password-field">
+              <input id="set-pw2" class="input" type="password" autocomplete="new-password" data-i18n-ph="auth.setupConfirmPlaceholder">
+              <button type="button" class="password-toggle" data-toggle-pw="set-pw2" title="Show / hide"><svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+          <div id="setup-error" class="auth-error"></div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" data-i18n="auth.setupBtn"></button>
+        </form>
+        <div class="auth-divider"><span></span></div>
+        <div class="auth-restore-row">
+          <p class="auth-restore-hint" data-i18n="auth.restoreHint"></p>
+          <button type="button" id="auth-restore-btn" class="btn btn-outline btn-block" data-i18n="auth.restoreBtn"></button>
+        </div>
+      </div>
+
+      <!-- Login -->
+      <div id="auth-login" class="hidden">
+        <h2 class="auth-heading" data-i18n="auth.loginTitle"></h2>
+        <p class="auth-subtitle" data-i18n="auth.loginSubtitle"></p>
+        <form id="login-form" class="auth-form" autocomplete="off">
+          <div class="field">
+            <div class="password-field">
+              <input id="login-pw" class="input" type="password" autocomplete="current-password" data-i18n-ph="auth.passwordPlaceholder">
+              <button type="button" class="password-toggle" data-toggle-pw="login-pw" title="Show / hide"><svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+          <div id="login-error" class="auth-error"></div>
+          <div id="login-locktimer" class="auth-lock-timer hidden"></div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" data-i18n="auth.loginBtn"></button>
+        </form>
+        <div class="auth-badge">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span data-i18n="auth.securityBadge"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ App shell ============ -->
+  <div id="app-shell" class="app-shell">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <img src="assets/logo/hsa-notes-logo.svg" alt="HSA Notes">
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-name">HSA Notes</span>
+          <span class="sidebar-brand-tag">Secure Vault</span>
+        </div>
+      </div>
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+      <div class="sidebar-footer">
+        <button id="nav-lock-btn" class="nav-item" type="button">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span data-i18n="nav.lock"></span>
+        </button>
+        <button id="nav-logout-btn" class="nav-item" type="button">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span data-i18n="nav.logout"></span>
+        </button>
+        <div class="sidebar-version">HSA Notes v1.0.0 · © 2026</div>
+      </div>
+    </aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- Main -->
+    <div class="main">
+      <header class="main-topbar">
+        <button id="menu-btn" class="icon-btn menu-btn" type="button" aria-label="Menu">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <h1 id="topbar-title" class="topbar-title">HSA Notes</h1>
+        <div class="topbar-spacer"></div>
+        <div class="topbar-actions">
+          <button id="lang-btn" class="icon-btn lang-btn" type="button" title="Language">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span id="lang-label">العربية</span>
+          </button>
+          <button id="theme-btn" class="icon-btn" type="button" title="Theme">
+            <span id="theme-icon"></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section id="page-dashboard" class="page"></section>
+        <section id="page-apikeys" class="page"></section>
+        <section id="page-credentials" class="page"></section>
+        <section id="page-generator" class="page"></section>
+        <section id="page-notes" class="page"></section>
+        <section id="page-sync" class="page"></section>
+        <section id="page-settings" class="page"></section>
+        <section id="page-about" class="page"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ Scripts (plain scripts so the app runs from file://, no build step) ============ -->
+  <script src="js/crypto-utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/password-generator.js"></script>
+  <script src="js/apikeys.js"></script>
+  <script src="js/credentials.js"></script>
+  <script src="js/notes.js"></script>
+  <script src="js/drive-sync.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/about.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
